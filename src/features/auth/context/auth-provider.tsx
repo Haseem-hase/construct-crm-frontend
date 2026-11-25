@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useRef, ReactNode } from 'react';
-import { AuthContext } from './auth-context';
+import { AuthContext, LoginOptions } from './auth-context';
 import { authApi } from '../api/auth-api';
 import { getAccessToken, getRefreshToken, setTokens, clearTokens, isTokenExpired } from '../../../lib/api/token';
-import { MeUser, LoginRequest } from '../types/auth';
+import { MeUser, LoginRequest, LoginResult } from '../types/auth';
 import axios from 'axios';
 import { expireSession, invalidatePendingAuthRefreshes } from '../../../lib/api/client';
 import { clearSelectedInventoryOrganization } from '../../inventory/utils/inventory-organization';
@@ -114,9 +114,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
   }, []);
 
-  const login = async (credentials: LoginRequest): Promise<MeUser> => {
+  const login = async (credentials: LoginRequest, options?: LoginOptions): Promise<LoginResult> => {
     const revision = ++sessionRevision.current;
-    setIsLoading(true);
     try {
       const response = await authApi.login(credentials);
       if (revision !== sessionRevision.current) throw new Error('Your session ended. Please sign in again.');
@@ -129,17 +128,27 @@ export function AuthProvider({ children }: AuthProviderProps) {
           clearTokens();
           setUser(null);
           setIsAuthenticated(false);
-          throw new Error('Unable to verify your account. Please try again.');
+          throw new Error(meResponse.message || 'Unable to verify your account. Please try again.');
         }
-        // Authorization decisions use the authenticated /auth/me payload,
-        // whose systemRole is nullable for organization users.
-        setUser(meResponse.data.user);
-        if (meResponse.data.user.systemRole !== 'SUPER_ADMIN') clearSelectedInventoryOrganization();
-        setIsAuthenticated(true);
-        return meResponse.data.user;
+        const verifiedUser = meResponse.data.user;
+        const message = response.message || 'Logged in successfully.';
+        let activated = false;
+        const activateSession = () => {
+          if (activated || revision !== sessionRevision.current) return;
+          activated = true;
+          // Authorization decisions use the authenticated /auth/me payload,
+          // whose systemRole is nullable for organization users.
+          setUser(verifiedUser);
+          if (verifiedUser.systemRole !== 'SUPER_ADMIN') clearSelectedInventoryOrganization();
+          setIsAuthenticated(true);
+        };
+        if (!options?.deferSessionActivation) {
+          activateSession();
+        }
+        return { user: verifiedUser, message, activateSession };
       } else {
         // If the backend returns a 200 with success: false (though unusual for standard errors)
-        throw new Error('Login failed');
+        throw new Error(response.message || 'Login failed');
       }
     } finally {
       setIsLoading(false);

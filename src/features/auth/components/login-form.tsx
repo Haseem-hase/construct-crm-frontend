@@ -1,23 +1,71 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../context/use-auth';
 import axios from 'axios';
-import { SuccessAlert } from '../../../components/ui/success-alert';
+import { Alert, AlertVariant } from '../../../components/ui/alert';
+
+interface AlertState {
+  show: boolean;
+  variant: AlertVariant;
+  title: string;
+  description: string;
+}
+
+interface BackendErrorResponse {
+  message?: string;
+  errors?: Array<{ path?: string; message?: string }>;
+}
+
+function extractLoginErrorMessage(error: unknown): string {
+  if (axios.isAxiosError<BackendErrorResponse>(error)) {
+    const data = error.response?.data;
+    const fieldErrors = data?.errors
+      ?.map((item) => item.message?.trim())
+      .filter((msg): msg is string => Boolean(msg))
+      .join(' ');
+
+    if (fieldErrors) return fieldErrors;
+    if (data?.message) return data.message;
+    if (error.message) return error.message;
+  } else if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return 'Unable to sign in. Please check your credentials and try again.';
+}
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showSuccessAlert, setShowSuccessAlert] = useState(false);
+  const [alertState, setAlertState] = useState<AlertState>({
+    show: false,
+    variant: 'success',
+    title: '',
+    description: '',
+  });
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const alertTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { login } = useAuth();
   const router = useRouter();
 
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+      if (alertTimerRef.current) clearTimeout(alertTimerRef.current);
+    };
+  }, []);
+
+  const dismissAlert = () => {
+    if (alertTimerRef.current) clearTimeout(alertTimerRef.current);
+    setAlertState((prev) => ({ ...prev, show: false }));
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setErrorMsg(null);
+    if (alertTimerRef.current) clearTimeout(alertTimerRef.current);
+    setAlertState((prev) => ({ ...prev, show: false }));
     setIsSubmitting(true);
 
     const formData = new FormData(e.currentTarget);
@@ -27,21 +75,35 @@ export function LoginForm() {
     let isSuccess = false;
 
     try {
-      const verifiedUser = await login({ email, password });
+      const { user: verifiedUser, message, activateSession } = await login(
+        { email, password },
+        { deferSessionActivation: true }
+      );
       isSuccess = true;
-      setShowSuccessAlert(true);
-      
-      router.replace(verifiedUser.systemRole === 'SUPER_ADMIN' ? '/super-admin/dashboard' : '/dashboard');
+      setAlertState({
+        show: true,
+        variant: 'success',
+        title: 'Signed in successfully',
+        description: message,
+      });
+
+      const destination =
+        verifiedUser.systemRole === 'SUPER_ADMIN' ? '/super-admin/dashboard' : '/dashboard';
+      redirectTimerRef.current = setTimeout(() => {
+        activateSession();
+        router.replace(destination);
+      }, 900);
     } catch (error: unknown) {
-      if (axios.isAxiosError(error)) {
-        setErrorMsg(
-          error.response?.data?.message || 'Unable to sign in. Please check your credentials and try again.'
-        );
-      } else if (error instanceof Error) {
-        setErrorMsg(error.message);
-      } else {
-        setErrorMsg('Unable to sign in. Please check your credentials and try again.');
-      }
+      const errorMessage = extractLoginErrorMessage(error);
+      setAlertState({
+        show: true,
+        variant: 'error',
+        title: 'Sign in failed',
+        description: errorMessage,
+      });
+      alertTimerRef.current = setTimeout(() => {
+        setAlertState((prev) => ({ ...prev, show: false }));
+      }, 5000);
     } finally {
       if (!isSuccess) {
         setIsSubmitting(false);
@@ -51,12 +113,14 @@ export function LoginForm() {
 
   return (
     <div className="w-full max-w-[440px] mx-auto px-4 py-12">
-      <SuccessAlert 
-        show={showSuccessAlert}
-        title="Successfully signed in"
-        description="Welcome back. Redirecting you to your dashboard..."
+      <Alert
+        show={alertState.show}
+        variant={alertState.variant}
+        title={alertState.title}
+        description={alertState.description}
+        onClose={alertState.variant === 'error' ? dismissAlert : undefined}
       />
-      
+
       <div className="flex flex-col items-center mb-5 text-center">
         {/* <div className="mb-8">
           <span className="text-xl font-semibold tracking-tight text-neutral-900">
@@ -73,12 +137,6 @@ export function LoginForm() {
 
       <div className="bg-white sm:px-10 px-6 py-10 sm:border sm:border-neutral-200/50 sm:shadow-[0_8px_40px_rgba(0,0,0,0.04)] rounded-lg">
         <form className="space-y-6" onSubmit={handleSubmit}>
-          {errorMsg && (
-            <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-sm">
-              {errorMsg}
-            </div>
-          )}
-
           <div className="space-y-2">
             <label htmlFor="email" className="block text-sm font-medium text-neutral-700">
               Email

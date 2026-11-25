@@ -18,7 +18,14 @@ export interface LoginResponseData {
 
 export interface LoginResponse {
   success: boolean;
+  message?: string;
   data: LoginResponseData;
+}
+
+export interface LoginResult {
+  user: MeUser;
+  message: string;
+  activateSession: () => void;
 }
 
 export interface RefreshRequest {
@@ -71,5 +78,6 @@ export interface MeResponseData {
 
 export interface MeResponse {
   success: boolean;
+  message?: string;
   data: MeResponseData;
 }
