@@ -1,5 +1,7 @@
+// Lists the display labels used for project status in the UI.
 export type ProjectStatus = 'Planning' | 'Active' | 'Completed' | 'On Hold' | 'Cancelled';
 
+// Describes the metadata shared by project gallery images.
 export interface ProjectImageDetails {
   kind?: 'DESIGN' | 'SITE';
   visitedAt?: string | null;
@@ -8,6 +10,7 @@ export interface ProjectImageDetails {
   notes?: string | null;
 }
 
+// Describes a project gallery image and its display information.
 export interface ProjectImage extends ProjectImageDetails {
   id: string;
   url: string;
@@ -17,6 +20,7 @@ export interface ProjectImage extends ProjectImageDetails {
   file?: File;
 }
 
+// Describes a project in the frontend display model.
 export interface Project {
   id: string;
   projectCode: string;

@@ -10,6 +10,7 @@ import {
 import { customersApi } from '../api/customers.api';
 import { customerContactsApi } from '../api/customer-contacts.api';
 
+// Defines the customers data and request state kept in Redux.
 export interface CustomersState {
   customers: Customer[];
   selectedCustomer: Customer | null;
@@ -43,6 +44,7 @@ export interface CustomersState {
   deleteError: string | null;
 }
 
+// Sets the default data, request status, and errors for the slice.
 const initialState: CustomersState = {
   customers: [],
   selectedCustomer: null,
@@ -76,6 +78,7 @@ const initialState: CustomersState = {
   deleteError: null,
 };
 
+// Loads the list of customers.
 export const fetchCustomers = createAsyncThunk(
   'customers/fetchCustomers',
   async (_, { rejectWithValue }) => {
@@ -88,6 +91,7 @@ export const fetchCustomers = createAsyncThunk(
   }
 );
 
+// Loads one customer by ID.
 export const fetchCustomerById = createAsyncThunk(
   'customers/fetchCustomerById',
   async (id: string, { rejectWithValue }) => {
@@ -100,6 +104,7 @@ export const fetchCustomerById = createAsyncThunk(
   }
 );
 
+// Loads the customers linked to a parent customer.
 export const fetchCustomerChildren = createAsyncThunk(
   'customers/fetchCustomerChildren',
   async (id: string, { rejectWithValue }) => {
@@ -112,6 +117,7 @@ export const fetchCustomerChildren = createAsyncThunk(
   }
 );
 
+// Submits a new customer.
 export const createCustomer = createAsyncThunk(
   'customers/createCustomer',
   async (payload: CreateCustomerRequest & { image?: File }, { rejectWithValue, dispatch }) => {
@@ -126,6 +132,7 @@ export const createCustomer = createAsyncThunk(
   }
 );
 
+// Submits changes to an existing customer.
 export const updateCustomer = createAsyncThunk(
   'customers/updateCustomer',
   async ({ id, payload, image }: { id: string; payload: UpdateCustomerRequest; image?: File }, { rejectWithValue, dispatch }) => {
@@ -143,6 +150,7 @@ export const updateCustomer = createAsyncThunk(
   }
 );
 
+// Requests removal of an existing customer.
 export const deleteCustomer = createAsyncThunk(
   'customers/deleteCustomer',
   async (id: string, { rejectWithValue }) => {
@@ -160,6 +168,7 @@ export const deleteCustomer = createAsyncThunk(
 );
 
 // Customer Contact Thunks
+// Loads the contacts for a customer.
 export const fetchCustomerContacts = createAsyncThunk(
   'customers/fetchCustomerContacts',
   async (customerId: string, { rejectWithValue }) => {
@@ -176,6 +185,7 @@ export const fetchCustomerContacts = createAsyncThunk(
   }
 );
 
+// Loads one customer contact by ID.
 export const fetchCustomerContactById = createAsyncThunk(
   'customers/fetchCustomerContactById',
   async (
@@ -195,6 +205,7 @@ export const fetchCustomerContactById = createAsyncThunk(
   }
 );
 
+// Submits a new customer contact.
 export const createCustomerContact = createAsyncThunk(
   'customers/createCustomerContact',
   async (
@@ -214,6 +225,7 @@ export const createCustomerContact = createAsyncThunk(
   }
 );
 
+// Submits changes to an existing customer contact.
 export const updateCustomerContact = createAsyncThunk(
   'customers/updateCustomerContact',
   async (
@@ -245,6 +257,7 @@ export const updateCustomerContact = createAsyncThunk(
   }
 );
 
+// Requests removal of an existing customer contact.
 export const deleteCustomerContact = createAsyncThunk(
   'customers/deleteCustomerContact',
   async (
@@ -264,34 +277,41 @@ export const deleteCustomerContact = createAsyncThunk(
   }
 );
 
+// Defines the customers state updates and request lifecycle handlers.
 const customersSlice = createSlice({
   name: 'customers',
   initialState,
   reducers: {
+    // Clears the selected customer and its detail request state.
     clearSelectedCustomer: (state) => {
       state.selectedCustomer = null;
       state.currentDetailId = null;
       state.detailStatus = 'idle';
       state.detailError = null;
     },
+    // Clears child customer results and their request state.
     clearChildCustomers: (state) => {
       state.childCustomers = [];
       state.currentChildrenId = null;
       state.childrenStatus = 'idle';
       state.childrenError = null;
     },
+    // Resets creation status and error so the form can start fresh.
     resetCreateState: (state) => {
       state.createStatus = 'idle';
       state.createError = null;
     },
+    // Resets update status and error so the form can start fresh.
     resetUpdateState: (state) => {
       state.updateStatus = 'idle';
       state.updateError = null;
     },
+    // Clears the status and error from the last delete request.
     resetDeleteState: (state) => {
       state.deleteStatus = 'idle';
       state.deleteError = null;
     },
+    // Clears the customer contact list and selected contact.
     clearContacts: (state) => {
       state.contacts = [];
       state.selectedContact = null;
@@ -301,6 +321,7 @@ const customersSlice = createSlice({
       state.contactDetailStatus = 'idle';
       state.contactDetailError = null;
     },
+    // Resets status and errors for contact creation, updates, and deletion.
     resetContactMutationStates: (state) => {
       state.createContactStatus = 'idle';
       state.createContactError = null;
@@ -574,38 +595,66 @@ export const {
 } = customersSlice.actions;
 
 // Selectors
+// Reads the customers from Redux.
 export const selectCustomers = (state: { customers: CustomersState }) => state.customers.customers;
+// Reads the selected customer from Redux.
 export const selectSelectedCustomer = (state: { customers: CustomersState }) => state.customers.selectedCustomer;
+// Reads the child customers from Redux.
 export const selectChildCustomers = (state: { customers: CustomersState }) => state.customers.childCustomers;
+// Reads the customer contacts from Redux.
 export const selectCustomerContacts = (state: { customers: CustomersState }) => state.customers.contacts;
+// Reads the selected contact from Redux.
 export const selectSelectedContact = (state: { customers: CustomersState }) => state.customers.selectedContact;
+// Reads the primary contact from Redux.
 export const selectPrimaryContact = (state: { customers: CustomersState }) =>
   state.customers.contacts.find(c => c.isPrimary) || null;
 
+// Reads the request status for customers list from Redux.
 export const selectCustomersListStatus = (state: { customers: CustomersState }) => state.customers.listStatus;
+// Reads the request status for loading a customer from Redux.
 export const selectCustomersDetailStatus = (state: { customers: CustomersState }) => state.customers.detailStatus;
+// Reads the request status for customer children from Redux.
 export const selectCustomerChildrenStatus = (state: { customers: CustomersState }) => state.customers.childrenStatus;
+// Reads the request status for customer contacts from Redux.
 export const selectCustomerContactsStatus = (state: { customers: CustomersState }) => state.customers.contactsStatus;
+// Reads the request status for contact detail from Redux.
 export const selectContactDetailStatus = (state: { customers: CustomersState }) => state.customers.contactDetailStatus;
+// Reads the request status for creating a contact from Redux.
 export const selectCreateContactStatus = (state: { customers: CustomersState }) => state.customers.createContactStatus;
+// Reads the request status for updating a contact from Redux.
 export const selectUpdateContactStatus = (state: { customers: CustomersState }) => state.customers.updateContactStatus;
+// Reads the request status for deleting a contact from Redux.
 export const selectDeleteContactStatus = (state: { customers: CustomersState }) => state.customers.deleteContactStatus;
 
+// Reads the request status for creating a customer from Redux.
 export const selectCreateCustomerStatus = (state: { customers: CustomersState }) => state.customers.createStatus;
+// Reads the request status for updating a customer from Redux.
 export const selectUpdateCustomerStatus = (state: { customers: CustomersState }) => state.customers.updateStatus;
+// Reads the request status for deleting a customer from Redux.
 export const selectDeleteCustomerStatus = (state: { customers: CustomersState }) => state.customers.deleteStatus;
 
+// Reads the error message for customers list from Redux.
 export const selectCustomersListError = (state: { customers: CustomersState }) => state.customers.listError;
+// Reads the error message for loading a customer from Redux.
 export const selectCustomersDetailError = (state: { customers: CustomersState }) => state.customers.detailError;
+// Reads the error message for customer children from Redux.
 export const selectCustomerChildrenError = (state: { customers: CustomersState }) => state.customers.childrenError;
+// Reads the error message for customer contacts from Redux.
 export const selectCustomerContactsError = (state: { customers: CustomersState }) => state.customers.contactsError;
+// Reads the error message for contact detail from Redux.
 export const selectContactDetailError = (state: { customers: CustomersState }) => state.customers.contactDetailError;
+// Reads the error message for creating a contact from Redux.
 export const selectCreateContactError = (state: { customers: CustomersState }) => state.customers.createContactError;
+// Reads the error message for updating a contact from Redux.
 export const selectUpdateContactError = (state: { customers: CustomersState }) => state.customers.updateContactError;
+// Reads the error message for deleting a contact from Redux.
 export const selectDeleteContactError = (state: { customers: CustomersState }) => state.customers.deleteContactError;
 
+// Reads the error message for creating a customer from Redux.
 export const selectCreateCustomerError = (state: { customers: CustomersState }) => state.customers.createError;
+// Reads the error message for updating a customer from Redux.
 export const selectUpdateCustomerError = (state: { customers: CustomersState }) => state.customers.updateError;
+// Reads the error message for deleting a customer from Redux.
 export const selectDeleteCustomerError = (state: { customers: CustomersState }) => state.customers.deleteError;
 
 export default customersSlice.reducer;

@@ -6,6 +6,7 @@ import {
 } from '../types/contractor.types';
 import { contractorsApi } from '../api/contractors.api';
 
+// Defines the contractors data and request state kept in Redux.
 export interface ContractorsState {
   contractors: ApiContractor[];
   selectedContractor: ApiContractor | null;
@@ -20,6 +21,7 @@ export interface ContractorsState {
   updateError: string | null;
 }
 
+// Sets the default data, request status, and errors for the slice.
 const initialState: ContractorsState = {
   contractors: [],
   selectedContractor: null,
@@ -34,6 +36,7 @@ const initialState: ContractorsState = {
   updateError: null,
 };
 
+// Loads the list of contractors.
 export const fetchContractors = createAsyncThunk(
   'contractors/fetchContractors',
   async (_, { rejectWithValue }) => {
@@ -50,6 +53,7 @@ export const fetchContractors = createAsyncThunk(
   }
 );
 
+// Loads one contractor by ID.
 export const fetchContractorById = createAsyncThunk(
   'contractors/fetchContractorById',
   async (id: string, { rejectWithValue }) => {
@@ -66,6 +70,7 @@ export const fetchContractorById = createAsyncThunk(
   }
 );
 
+// Submits a new contractor.
 export const createContractor = createAsyncThunk(
   'contractors/createContractor',
   async (payload: CreateContractorRequest & { image?: File }, { rejectWithValue }) => {
@@ -83,6 +88,7 @@ export const createContractor = createAsyncThunk(
   }
 );
 
+// Submits changes to an existing contractor.
 export const updateContractor = createAsyncThunk(
   'contractors/updateContractor',
   async (
@@ -102,20 +108,24 @@ export const updateContractor = createAsyncThunk(
   }
 );
 
+// Defines the contractors state updates and request lifecycle handlers.
 const contractorsSlice = createSlice({
   name: 'contractors',
   initialState,
   reducers: {
+    // Clears the selected contractor and its detail request state.
     clearSelectedContractor: (state) => {
       state.selectedContractor = null;
       state.currentDetailId = null;
       state.detailStatus = 'idle';
       state.detailError = null;
     },
+    // Resets creation status and error so the form can start fresh.
     resetCreateState: (state) => {
       state.createStatus = 'idle';
       state.createError = null;
     },
+    // Resets update status and error so the form can start fresh.
     resetUpdateState: (state) => {
       state.updateStatus = 'idle';
       state.updateError = null;
@@ -213,24 +223,34 @@ export const {
 } = contractorsSlice.actions;
 
 // Selectors
+// Reads the contractors from Redux.
 export const selectContractors = (state: { contractors: ContractorsState }) =>
   state.contractors.contractors;
+// Reads the selected contractor from Redux.
 export const selectSelectedContractor = (state: { contractors: ContractorsState }) =>
   state.contractors.selectedContractor;
+// Reads the request status for contractors list from Redux.
 export const selectContractorsListStatus = (state: { contractors: ContractorsState }) =>
   state.contractors.listStatus;
+// Reads the error message for contractors list from Redux.
 export const selectContractorsListError = (state: { contractors: ContractorsState }) =>
   state.contractors.listError;
+// Reads the request status for contractor detail from Redux.
 export const selectContractorDetailStatus = (state: { contractors: ContractorsState }) =>
   state.contractors.detailStatus;
+// Reads the error message for contractor detail from Redux.
 export const selectContractorDetailError = (state: { contractors: ContractorsState }) =>
   state.contractors.detailError;
+// Reads the request status for creating a contractor from Redux.
 export const selectCreateContractorStatus = (state: { contractors: ContractorsState }) =>
   state.contractors.createStatus;
+// Reads the error message for creating a contractor from Redux.
 export const selectCreateContractorError = (state: { contractors: ContractorsState }) =>
   state.contractors.createError;
+// Reads the request status for updating a contractor from Redux.
 export const selectUpdateContractorStatus = (state: { contractors: ContractorsState }) =>
   state.contractors.updateStatus;
+// Reads the error message for updating a contractor from Redux.
 export const selectUpdateContractorError = (state: { contractors: ContractorsState }) =>
   state.contractors.updateError;
 

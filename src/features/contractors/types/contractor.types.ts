@@ -1,8 +1,10 @@
 // ==========================================
 // Backend-aligned API Entity & Types
 // ==========================================
+// Lists the status codes returned by the contractor API.
 export type ApiContractorStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'INACTIVE' | 'TERMINATED';
 
+// Describes a contractor as returned by the backend.
 export interface ApiContractor {
   id: string;
   organizationId: string;
@@ -26,6 +28,7 @@ export interface ApiContractor {
 }
 
 // Request Types
+// Describes the fields sent when creating a contractor.
 export interface CreateContractorRequest {
   fullName: string;
   phone: string;
@@ -42,6 +45,7 @@ export interface CreateContractorRequest {
   notes?: string;
 }
 
+// Describes the fields that can be changed on a contractor.
 export interface UpdateContractorRequest {
   fullName?: string;
   phone?: string;
@@ -59,6 +63,7 @@ export interface UpdateContractorRequest {
 }
 
 // Response Envelopes
+// Describes the API response for retrieving contractors.
 export interface GetContractorsResponse {
   success: boolean;
   message: string;
@@ -67,6 +72,7 @@ export interface GetContractorsResponse {
   };
 }
 
+// Describes the API response for retrieving a single contractor.
 export interface GetContractorResponse {
   success: boolean;
   message: string;
@@ -78,8 +84,10 @@ export interface GetContractorResponse {
 // ==========================================
 // Legacy UI Types (preserves un-migrated mock screens until Phase 2+)
 // ==========================================
+// Lists the display statuses used by the older contractor UI.
 export type ContractorStatus = 'Active' | 'Inactive';
 
+// Describes a contractor in the older UI and mock data.
 export interface Contractor {
   id: string;
   contractorCode: string;

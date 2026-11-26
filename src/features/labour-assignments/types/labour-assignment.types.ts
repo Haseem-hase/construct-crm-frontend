@@ -1,5 +1,7 @@
+// Lists the active, completed, and cancelled status codes for worker bookings.
 export type LabourAssignmentStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
 
+// Describes a worker booking in the frontend display model.
 export interface LabourAssignment {
   id: string;
   labourId: string;

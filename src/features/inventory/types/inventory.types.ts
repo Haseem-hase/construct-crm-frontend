@@ -1,5 +1,8 @@
+// Wraps the API response with a success flag, message, and typed data.
 export type ApiEnvelope<T> = { success: boolean; message: string; data: T };
+// Distinguishes materials, tools, and machinery in the catalog.
 export type InventoryAssetType = 'MATERIAL' | 'TOOL' | 'MACHINERY';
+// Describes a catalog item with its type, code, quantities, and display details.
 export interface InventoryAsset {
   id: string;
   type: InventoryAssetType;
@@ -13,11 +16,13 @@ export interface InventoryAsset {
   createdAt: string;
   updatedAt: string;
 }
+// Contains one page of catalog results and its pagination totals.
 export interface InventoryAssetPage {
   rows: InventoryAsset[];
   pagination: { page: number; pageSize: number; total: number; totalPages: number };
 }
 
+// Describes a central or project-site warehouse.
 export interface InventoryWarehouse {
   id: string;
   organizationId: string;
@@ -32,6 +37,7 @@ export interface InventoryWarehouse {
   _count?: { stocks: number };
 }
 
+// Describes stock for one asset at one warehouse.
 export interface WarehouseStock {
   id: string;
   organizationId: string;
@@ -45,7 +51,9 @@ export interface WarehouseStock {
   warehouse: InventoryWarehouse;
 }
 
+// Lists the stages an inventory request can move through.
 export type InventoryRequestStatus = 'SUBMITTED' | 'APPROVED' | 'REJECTED' | 'ISSUED' | 'PARTIALLY_RETURNED' | 'RETURNED' | 'CANCELLED';
+// Describes a stock request and the items requested for a project.
 export interface InventoryRequest {
   id: string;
   referenceNumber: string;
@@ -69,6 +77,7 @@ export interface InventoryRequest {
   }>;
 }
 
+// Describes a return request and its item quantities and conditions.
 export interface InventoryReturnRequest {
   id: string;
   referenceNumber: string;
@@ -87,6 +96,7 @@ export interface InventoryReturnRequest {
   }>;
 }
 
+// Describes a reported issue with issued equipment and its resolution status.
 export interface InventoryConditionReport {
   id: string;
   quantity: string | number;

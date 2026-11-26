@@ -1,7 +1,9 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { projectsApi, ApiProject, ProjectPayload } from '../api/projects.api';
 
+// Defines the idle, loading, success, and failure states for requests.
 type RequestStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
+// Defines the projects data and request state kept in Redux.
 interface ProjectsState {
   selectedProject: ApiProject | null;
   currentDetailId: string | null;
@@ -13,9 +15,12 @@ interface ProjectsState {
   updateError: string | null;
 }
 
+// Sets the default data, request status, and errors for the slice.
 const initialState: ProjectsState = { selectedProject: null, currentDetailId: null, detailStatus: 'idle', updateStatus: 'idle', createStatus: 'idle', detailError: null, createError: null, updateError: null };
+// Reads the API error or first validation message, with a fallback.
 const messageFrom = (error: any, fallback: string) => error?.response?.data?.message || error?.response?.data?.errors?.[0]?.message || fallback;
 
+// Loads one project by ID.
 export const fetchProjectById = createAsyncThunk<ApiProject, string, { rejectValue: string }>(
   'projects/fetchById', async (id, { rejectWithValue }) => {
     try { return await projectsApi.get(id); }
@@ -23,6 +28,7 @@ export const fetchProjectById = createAsyncThunk<ApiProject, string, { rejectVal
   }
 );
 
+// Submits changes to an existing project.
 export const updateProject = createAsyncThunk<ApiProject, { id: string; payload: Partial<ProjectPayload> }, { rejectValue: string }>(
   'projects/update', async ({ id, payload }, { rejectWithValue }) => {
     try { return await projectsApi.update(id, payload); }
@@ -30,6 +36,7 @@ export const updateProject = createAsyncThunk<ApiProject, { id: string; payload:
   }
 );
 
+// Submits a new project.
 export const createProject = createAsyncThunk<ApiProject, ProjectPayload, { rejectValue: string }>(
   'projects/create', async (payload, { rejectWithValue }) => {
     try { return await projectsApi.create(payload); }
@@ -37,9 +44,12 @@ export const createProject = createAsyncThunk<ApiProject, ProjectPayload, { reje
   }
 );
 
+// Defines the projects state updates and request lifecycle handlers.
 const projectsSlice = createSlice({
   name: 'projects', initialState, reducers: {
+    // Clears the selected project, detail tracking, and update feedback.
     clearSelectedProject(state) { state.selectedProject = null; state.currentDetailId = null; state.detailStatus = 'idle'; state.detailError = null; state.updateStatus = 'idle'; state.updateError = null; },
+    // Resets the status and error for the project update form.
     resetProjectUpdate(state) { state.updateStatus = 'idle'; state.updateError = null; },
   }, extraReducers(builder) {
     builder
@@ -57,11 +67,18 @@ const projectsSlice = createSlice({
 });
 
 export const { clearSelectedProject, resetProjectUpdate } = projectsSlice.actions;
+// Reads the selected project from Redux.
 export const selectSelectedProject = (state: { projects: ProjectsState }) => state.projects.selectedProject;
+// Reads the request status for project detail from Redux.
 export const selectProjectDetailStatus = (state: { projects: ProjectsState }) => state.projects.detailStatus;
+// Reads the error message for project detail from Redux.
 export const selectProjectDetailError = (state: { projects: ProjectsState }) => state.projects.detailError;
+// Reads the request status for project update from Redux.
 export const selectProjectUpdateStatus = (state: { projects: ProjectsState }) => state.projects.updateStatus;
+// Reads the error message for project update from Redux.
 export const selectProjectUpdateError = (state: { projects: ProjectsState }) => state.projects.updateError;
+// Reads the request status for project create from Redux.
 export const selectProjectCreateStatus = (state: { projects: ProjectsState }) => state.projects.createStatus;
+// Reads the error message for project create from Redux.
 export const selectProjectCreateError = (state: { projects: ProjectsState }) => state.projects.createError;
 export default projectsSlice.reducer;

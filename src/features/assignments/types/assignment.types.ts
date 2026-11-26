@@ -1,3 +1,4 @@
+// Lists the status labels used for contractor assignments in the UI.
 export type AssignmentStatus =
   | 'PENDING'
   | 'ACTIVE'
@@ -6,6 +7,7 @@ export type AssignmentStatus =
   | 'TERMINATED'
   | 'CANCELLED';
 
+// Describes a contractor assignment in the frontend display model.
 export interface Assignment {
   id: string;
   projectId: string;

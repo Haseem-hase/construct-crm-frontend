@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { OrganizationRole, CreateRoleRequest, UpdateRoleRequest } from '../types/roles.types';
 import { rolesApi } from '../api/roles.api';
 
+// Defines the roles data and request state kept in Redux.
 export interface RolesState {
   roles: OrganizationRole[];
   selectedRole: OrganizationRole | null;
@@ -17,6 +18,7 @@ export interface RolesState {
   deleteError: string | null;
 }
 
+// Sets the default data, request status, and errors for the slice.
 const initialState: RolesState = {
   roles: [],
   selectedRole: null,
@@ -32,6 +34,7 @@ const initialState: RolesState = {
   deleteError: null,
 };
 
+// Loads the list of roles.
 export const fetchRoles = createAsyncThunk(
   'roles/fetchRoles',
   async (_, { rejectWithValue }) => {
@@ -44,6 +47,7 @@ export const fetchRoles = createAsyncThunk(
   }
 );
 
+// Loads one role by ID.
 export const fetchRoleById = createAsyncThunk(
   'roles/fetchRoleById',
   async (id: string, { rejectWithValue }) => {
@@ -56,6 +60,7 @@ export const fetchRoleById = createAsyncThunk(
   }
 );
 
+// Submits a new role.
 export const createRole = createAsyncThunk(
   'roles/createRole',
   async (payload: CreateRoleRequest, { rejectWithValue, dispatch }) => {
@@ -70,6 +75,7 @@ export const createRole = createAsyncThunk(
   }
 );
 
+// Submits changes to an existing role.
 export const updateRole = createAsyncThunk(
   'roles/updateRole',
   async ({ id, payload }: { id: string; payload: UpdateRoleRequest }, { rejectWithValue, dispatch }) => {
@@ -85,6 +91,7 @@ export const updateRole = createAsyncThunk(
   }
 );
 
+// Requests removal of an existing role.
 export const deleteRole = createAsyncThunk(
   'roles/deleteRole',
   async (id: string, { rejectWithValue }) => {
@@ -97,23 +104,28 @@ export const deleteRole = createAsyncThunk(
   }
 );
 
+// Defines the roles state updates and request lifecycle handlers.
 const rolesSlice = createSlice({
   name: 'roles',
   initialState,
   reducers: {
+    // Clears the selected role and its detail request state.
     clearSelectedRole: (state) => {
       state.selectedRole = null;
       state.detailStatus = 'idle';
       state.detailError = null;
     },
+    // Resets creation status and error so the form can start fresh.
     resetCreateState: (state) => {
       state.createStatus = 'idle';
       state.createError = null;
     },
+    // Resets update status and error so the form can start fresh.
     resetUpdateState: (state) => {
       state.updateStatus = 'idle';
       state.updateError = null;
     },
+    // Clears the status and error from the last delete request.
     resetDeleteState: (state) => {
       state.deleteStatus = 'idle';
       state.deleteError = null;
@@ -204,17 +216,29 @@ const rolesSlice = createSlice({
 export const { clearSelectedRole, resetCreateState, resetUpdateState, resetDeleteState } = rolesSlice.actions;
 
 // Selectors
+// Reads the roles from Redux.
 export const selectRoles = (state: { roles: RolesState }) => state.roles.roles;
+// Reads the selected role from Redux.
 export const selectSelectedRole = (state: { roles: RolesState }) => state.roles.selectedRole;
+// Reads the request status for roles list from Redux.
 export const selectRolesListStatus = (state: { roles: RolesState }) => state.roles.listStatus;
+// Reads the request status for loading a role from Redux.
 export const selectRolesDetailStatus = (state: { roles: RolesState }) => state.roles.detailStatus;
+// Reads the error message for roles list from Redux.
 export const selectRolesListError = (state: { roles: RolesState }) => state.roles.listError;
+// Reads the error message for loading a role from Redux.
 export const selectRolesDetailError = (state: { roles: RolesState }) => state.roles.detailError;
+// Reads the request status for creating a role from Redux.
 export const selectCreateRoleStatus = (state: { roles: RolesState }) => state.roles.createStatus;
+// Reads the error message for creating a role from Redux.
 export const selectCreateRoleError = (state: { roles: RolesState }) => state.roles.createError;
+// Reads the request status for updating a role from Redux.
 export const selectUpdateRoleStatus = (state: { roles: RolesState }) => state.roles.updateStatus;
+// Reads the error message for updating a role from Redux.
 export const selectUpdateRoleError = (state: { roles: RolesState }) => state.roles.updateError;
+// Reads the request status for deleting a role from Redux.
 export const selectDeleteRoleStatus = (state: { roles: RolesState }) => state.roles.deleteStatus;
+// Reads the error message for deleting a role from Redux.
 export const selectDeleteRoleError = (state: { roles: RolesState }) => state.roles.deleteError;
 
 export default rolesSlice.reducer;

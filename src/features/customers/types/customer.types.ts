@@ -1,6 +1,9 @@
+// Lists the customer categories accepted by the API.
 export type CustomerType = 'COMPANY' | 'GOVERNMENT' | 'INDIVIDUAL' | 'OTHER';
+// Lists the active and inactive labels used by the customer UI.
 export type CustomerStatus = 'Active' | 'Inactive';
 
+// Describes a customer record and its organization and parent relationships.
 export interface Customer {
   id: string;
   organizationId?: string;
@@ -24,6 +27,7 @@ export interface Customer {
   alternativePhone?: string;
 }
 
+// Describes the fields sent when creating a customer.
 export interface CreateCustomerRequest {
   name: string;
   type: CustomerType;
@@ -34,10 +38,12 @@ export interface CreateCustomerRequest {
   parentCustomerId?: string;
 }
 
+// Describes the fields that can be changed on a customer.
 export interface UpdateCustomerRequest extends Partial<CreateCustomerRequest> {
   isActive?: boolean;
 }
 
+// Describes the API response for retrieving customers.
 export interface GetCustomersResponse {
   success: boolean;
   message: string;
@@ -46,6 +52,7 @@ export interface GetCustomersResponse {
   };
 }
 
+// Describes the API response for retrieving a single customer.
 export interface GetCustomerResponse {
   success: boolean;
   message: string;
@@ -54,6 +61,7 @@ export interface GetCustomerResponse {
   };
 }
 
+// Describes a contact linked to a customer, including their primary-contact flag.
 export interface CustomerContact {
   id: string;
   customerId: string;
@@ -68,6 +76,7 @@ export interface CustomerContact {
   updatedAt: string;
 }
 
+// Describes the fields sent when creating a customer contact.
 export interface CreateCustomerContactRequest {
   name: string;
   designation: string;
@@ -78,6 +87,7 @@ export interface CreateCustomerContactRequest {
   isPrimary?: boolean;
 }
 
+// Describes the fields that can be changed on a customer contact.
 export interface UpdateCustomerContactRequest {
   name?: string;
   designation?: string;
@@ -88,6 +98,7 @@ export interface UpdateCustomerContactRequest {
   isPrimary?: boolean;
 }
 
+// Describes the API response for retrieving customer contacts.
 export interface GetCustomerContactsResponse {
   success: boolean;
   message: string;
@@ -96,6 +107,7 @@ export interface GetCustomerContactsResponse {
   };
 }
 
+// Describes the API response for retrieving a single customer contact.
 export interface GetCustomerContactResponse {
   success: boolean;
   message: string;
@@ -104,6 +116,7 @@ export interface GetCustomerContactResponse {
   };
 }
 
+// Describes the API response after removing a customer contact.
 export interface DeleteCustomerContactResponse {
   success: boolean;
   message: string;

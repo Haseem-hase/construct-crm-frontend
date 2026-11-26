@@ -1,5 +1,7 @@
+// Lists the active and inactive status codes for workers.
 export type LabourStatus = 'ACTIVE' | 'INACTIVE';
 
+// Describes a worker in the frontend display model.
 export interface Labour {
   id: string;
   organizationName?: string;

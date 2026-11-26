@@ -8,6 +8,7 @@ import {
 } from '../types/customer.types';
 
 export const customerContactsApi = {
+  // GET all contacts for a customer.
   getCustomerContacts: async (customerId: string): Promise<GetCustomerContactsResponse> => {
     const response = await apiClient.get<GetCustomerContactsResponse>(
       `/customers/${customerId}/contacts`
@@ -15,6 +16,7 @@ export const customerContactsApi = {
     return response.data;
   },
 
+  // GET one contact belonging to a customer.
   getCustomerContact: async (
     customerId: string,
     contactId: string
@@ -25,6 +27,7 @@ export const customerContactsApi = {
     return response.data;
   },
 
+  // POST a new contact under a customer.
   createCustomerContact: async (
     customerId: string,
     payload: CreateCustomerContactRequest
@@ -36,6 +39,7 @@ export const customerContactsApi = {
     return response.data;
   },
 
+  // PATCH an existing contact under a customer.
   updateCustomerContact: async (
     customerId: string,
     contactId: string,
@@ -48,6 +52,7 @@ export const customerContactsApi = {
     return response.data;
   },
 
+  // DELETE a contact from a customer.
   deleteCustomerContact: async (
     customerId: string,
     contactId: string

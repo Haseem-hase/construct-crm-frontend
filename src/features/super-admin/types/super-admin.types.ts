@@ -1,3 +1,4 @@
+// Contains the headline totals displayed on the super-admin dashboard.
 export interface PlatformSummaryStats {
   totalOrganizations: number;
   activeOrganizations: number;
@@ -9,6 +10,7 @@ export interface PlatformSummaryStats {
   activeUsersPercent: string;
 }
 
+// Describes an organization in the platform overview table.
 export interface OrganizationOverviewItem {
   id: string;
   name: string;
@@ -19,11 +21,13 @@ export interface OrganizationOverviewItem {
   created: string;
 }
 
+// Represents a single period in the platform growth chart.
 export interface GrowthDataPoint {
   month: string;
   value: number;
 }
 
+// Contains user totals for the platform dashboard.
 export interface UserOverviewStats {
   total: number;
   active: number;
@@ -31,6 +35,7 @@ export interface UserOverviewStats {
   recentlyRegistered: number;
 }
 
+// Describes a user row in the platform overview.
 export interface UserOverviewItem {
   id: string;
   name: string;
@@ -41,6 +46,7 @@ export interface UserOverviewItem {
   status: 'Active' | 'Inactive';
 }
 
+// Describes a platform activity feed entry.
 export interface PlatformActivityItem {
   id: string;
   title: string;
@@ -48,11 +54,13 @@ export interface PlatformActivityItem {
   timeAgo: string;
 }
 
+// Contains summary counts for global roles.
 export interface GlobalRolesStats {
   totalRoles: number;
   totalPermissions: number;
 }
 
+// Describes a global role row displayed in the platform overview.
 export interface GlobalRoleItem {
   id: string;
   name: string;
@@ -60,6 +68,7 @@ export interface GlobalRoleItem {
   status: 'Active' | 'Inactive';
 }
 
+// Describes one status entry in the platform health panel.
 export interface SystemHealthItem {
   id: string;
   service: string;
@@ -67,12 +76,14 @@ export interface SystemHealthItem {
   lastChecked: string;
 }
 
+// Describes a platform alert that needs follow-up.
 export interface PlatformAttentionItem {
   id: string;
   message: string;
   type: 'warning' | 'info' | 'critical';
 }
 
+// Collects the data displayed by the super-admin dashboard.
 export interface SuperAdminDashboardData {
   summary: PlatformSummaryStats;
   organizations: OrganizationOverviewItem[];
