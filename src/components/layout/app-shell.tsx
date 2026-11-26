@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * AppShell gives dashboard pages a shared layout. The dashboard route layout
+ * passes the current page as children, and AppShell renders it between the
+ * header and footer inside a width-limited content area.
+ *
+ * On desktop, the sidebar stays fixed and the content has matching left
+ * padding. On smaller screens, the header opens a drawer with the same
+ * navigation. React state controls whether the drawer is open, and the
+ * MobileSidebar close callback resets that state.
+ */
 import React, { useState } from 'react';
 import { AppSidebar } from './app-sidebar';
 import { AppHeader } from './app-header';

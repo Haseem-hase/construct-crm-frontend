@@ -1,3 +1,19 @@
+/**
+ * This module configures the shared Axios client used by frontend feature
+ * APIs. The base URL comes from NEXT_PUBLIC_API_URL, with a localhost
+ * fallback. Before sending a request, it attaches the access token as a
+ * bearer credential, adds the selected organization to inventory requests
+ * when available, and lets the browser set multipart headers for uploads.
+ *
+ * When an eligible request gets a 401, the client tries to refresh the
+ * tokens and retry the request once. Concurrent requests wait for the same
+ * refresh. Auth endpoints bypass this recovery logic to avoid refresh
+ * loops. Requests and refresh operations carry a session generation so
+ * responses from before logout cannot overwrite a newer session.
+ *
+ * If the session expires, the client clears the tokens, rejects queued
+ * refresh work, and dispatches a browser event for the auth UI.
+ */
 import axios, { AxiosInstance, InternalAxiosRequestConfig, AxiosError } from 'axios';
 import { getAccessToken, getRefreshToken, setTokens, clearTokens, isTokenExpired } from './token';
 import { authApi } from '../../features/auth/api/auth-api';

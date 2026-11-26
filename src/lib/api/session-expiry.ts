@@ -1,3 +1,15 @@
+/**
+ * The auth provider uses watchSessionExpiry to end an idle browser session
+ * when the refresh token expires. The watcher checks immediately, schedules
+ * another check at expiry, and calls the supplied callback if credentials
+ * exist but the refresh token is missing, malformed, or expired.
+ *
+ * Token changes reschedule the timer. Window focus, pageshow, and visibility
+ * changes trigger fresh checks because a background or sleeping tab can
+ * delay timers. Long delays are capped at the browser timer limit and
+ * checked again later. The returned cleanup stops the timer and removes
+ * all listeners when the auth provider unmounts.
+ */
 import { getAccessToken, getRefreshToken, getTokenExpiresAt, TOKENS_CHANGED_EVENT } from './token';
 
 /** End idle sessions at refresh expiry, and recheck after a sleeping tab wakes. */

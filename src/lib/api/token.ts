@@ -1,3 +1,16 @@
+/**
+ * This module centralizes browser storage for access and refresh tokens.
+ * It reads, writes, and removes the two cookies through document.cookie.
+ * A browser check lets reads return null and writes do nothing when a
+ * document is unavailable. Changes emit an event so the session watcher
+ * can reschedule. Writing or clearing both tokens emits one event after
+ * both cookies have been updated.
+ *
+ * The expiry helpers decode the JWT payload, read its exp claim, and
+ * convert seconds to milliseconds for comparison with Date.now().
+ * Malformed tokens are treated as expired. This client-side check helps
+ * schedule the UI session. The backend verifies token signatures.
+ */
 const ACCESS_TOKEN_KEY = 'access_token';
 const REFRESH_TOKEN_KEY = 'refresh_token';
 export const TOKENS_CHANGED_EVENT = 'constructcrm:tokens-changed';

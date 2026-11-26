@@ -1,3 +1,13 @@
+/**
+ * This module creates the Redux Toolkit store and registers the reducers
+ * for permissions, roles, customers, contractors, projects, and
+ * organizations. The reducer keys define where each feature's state lives.
+ * StoreProvider shares this instance with the app.
+ *
+ * RootState is inferred from store.getState, and AppDispatch is inferred
+ * from store.dispatch. The typed Redux hooks use these exports so their
+ * types follow changes to the configured reducers and middleware.
+ */
 import { configureStore } from '@reduxjs/toolkit';
 import permissionsReducer from '../features/roles/store/permissionsSlice';
 import rolesReducer from '../features/roles/store/rolesSlice';

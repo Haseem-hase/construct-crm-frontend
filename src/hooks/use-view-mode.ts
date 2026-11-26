@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * useViewMode gives the contractor, customer, labour, and project lists a
+ * shared grid/list preference. It returns the current view and a setter.
+ *
+ * The first render defaults to list. After mounting, the hook reads the URL.
+ * The value ?view=grid selects the grid and other values fall back to list.
+ * Changing the view replaces the current history entry and preserves other
+ * query parameters and the hash. The popstate listener resyncs the view when
+ * the user navigates through history, and is removed when the hook unmounts.
+ */
 import { useCallback, useEffect, useState } from 'react';
 import type { ViewMode } from '@/src/components/ui/view-mode-toggle';
 
