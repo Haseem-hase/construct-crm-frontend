@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * Owns the browser's authentication state. The root layout wraps the app in
+ * this provider so protected routes, the header, the sidebar, and the login
+ * form all see the same current user and session status.
+ *
+ * On mount, it reads the stored tokens and restores the user through /auth/me.
+ * After sign-in, it loads the verified profile before exposing the session.
+ * It also handles session expiry and clears local state on logout. Session
+ * revisions prevent late requests from restoring a session that already ended.
+ */
 import React, { useState, useEffect, useRef, ReactNode } from 'react';
 import { AuthContext, LoginOptions } from './auth-context';
 import { authApi } from '../api/auth-api';
@@ -23,11 +33,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const sessionRevision = useRef(0);
 
+  // Restore the session on mount and watch for expiry while the app is open.
   useEffect(() => {
     const revision = sessionRevision.current;
     let cancelled = false;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
+    // Clear the shared user and inventory organization when the session expires.
     const handleSessionExpired = () => {
       sessionRevision.current += 1;
       cancelled = true;
@@ -41,6 +53,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const stopWatching = watchSessionExpiry(expireSession);
     const isStale = () => cancelled || revision !== sessionRevision.current;
 
+    // Refresh a missing access token when possible, then load the current user.
     const initializeAuth = async () => {
       if (isStale()) return;
       let accessToken = getAccessToken();
@@ -114,6 +127,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
   }, []);
 
+  // Sign in, store the returned tokens, and verify the user through /auth/me.
   const login = async (credentials: LoginRequest, options?: LoginOptions): Promise<LoginResult> => {
     const revision = ++sessionRevision.current;
     try {
@@ -133,6 +147,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const verifiedUser = meResponse.data.user;
         const message = response.message || 'Logged in successfully.';
         let activated = false;
+        // Publish the verified user once, either here or when the caller is ready.
         const activateSession = () => {
           if (activated || revision !== sessionRevision.current) return;
           activated = true;
@@ -155,6 +170,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
+  // Clear the local session immediately and ask the API to revoke the refresh token.
   const logout = () => {
     if (logoutRequestRef.current) return logoutRequestRef.current;
 
